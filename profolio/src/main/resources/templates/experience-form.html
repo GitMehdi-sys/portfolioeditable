@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter / Éditer expérience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+             background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button[type="submit"] {
+             background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        button[type="button"] {
+            background: #f5f5f5;
+            color: #555;
+            border: 2px solid #e0e0e0;
+        }
+
+        button[type="button"]:hover {
+            background: #e0e0e0;
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px 25px;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1 th:text="${experience.id} != null ? 'Modifier l\'expérience' : 'Ajouter une expérience'"></h1>
+        
+        <form th:action="@{${experience.id} != null ? '/experience/edit' : '/experience/add'}" method="post">
+            <input type="hidden" name="profileIdentifier" th:value="${profileIdentifier}" />
+            <input type="hidden" name="id" th:value="${experience.id}" />
+            
+            <div class="form-group">
+                <label>Société</label>
+                <input type="text" name="company" th:value="${experience.company}" placeholder="Nom de l'entreprise" />
+            </div>
+            
+            <div class="form-group">
+                <label>Rôle</label>
+                <input type="text" name="role" th:value="${experience.role}" placeholder="Votre poste" />
+            </div>
+            
+            <div class="form-group">
+                <label>Date de début</label>
+                <input type="date" name="startDate" th:value="${experience.startDate}" />
+            </div>
+            
+            <div class="form-group">
+                <label>Date de fin</label>
+                <input type="date" name="endDate" th:value="${experience.endDate}" />
+            </div>
+            
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" th:text="${experience.description}" placeholder="Décrivez vos responsabilités et réalisations..."></textarea>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" onclick="window.history.back();">Annuler</button>
+                <button type="submit">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

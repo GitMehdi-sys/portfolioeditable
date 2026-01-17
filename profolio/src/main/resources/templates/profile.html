@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Profolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .container, .section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        /* Profile Form Styles */
+        .profile-form > div {
+            margin-bottom: 20px;
+        }
+
+        .profile-form label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .profile-form input[type="text"],
+        .profile-form input[type="email"],
+        .profile-form input[type="date"],
+        .profile-form textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .profile-form input:focus,
+        .profile-form textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .profile-form input[readonly] {
+            background: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        .profile-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Avatar Upload Section */
+        .avatar-section {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .avatar {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 3px solid #667eea;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="file"] {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table thead {
+             background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            color: white;
+        }
+
+        table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+        }
+
+        table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        table input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Buttons */
+        .btn, button {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn, button[type="submit"], .actions button:first-child {
+             background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover, button[type="submit"]:hover, .actions button:first-child:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="button"]:not(.actions button:first-child) {
+            background: #f5f5f5;
+            color: #555;
+            border: 2px solid #e0e0e0;
+        }
+
+        button[type="button"]:not(.actions button:first-child):hover {
+            background: #e0e0e0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .actions button,
+        .actions a button {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .save-button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .save-button-container button {
+            padding: 14px 40px;
+            font-size: 1.05rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .container, .section {
+                padding: 20px;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            table th, table td {
+                padding: 8px 6px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions button,
+            .actions a button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="page-title">Mon Profil</h1>
+    
+    <div class="main-container">
+        <!-- Left Column: Profile Form -->
+        <div class="container">
+            <form class="profile-form" th:action="@{/profile/update}" th:object="${profile}" method="post" enctype="multipart/form-data">
+                <div>
+                    <label for="identifier">Identifiant</label>
+                    <input type="text" id="identifier" th:field="*{identifier}" readonly />
+                </div>
+                
+                <div>
+                    <label for="firstName">Prénom</label>
+                    <input type="text" id="firstName" th:field="*{firstName}" />
+                </div>
+                
+                <div>
+                    <label for="secondName">Nom</label>
+                    <input type="text" id="secondName" th:field="*{secondName}" />
+                </div>
+                
+                <div>
+                    <label for="birthDate">Date de naissance</label>
+                    <input type="date" id="birthDate" th:field="*{birthDate}" />
+                </div>
+                
+                <div>
+                    <label for="nationality">Nationalité</label>
+                    <input type="text" id="nationality" th:field="*{nationality}" />
+                </div>
+                
+                <div>
+                    <label for="email">Email</label>
+                    <input type="email" id="email" th:field="*{email}" />
+                </div>
+                
+                <div>
+                    <label for="phone">Téléphone</label>
+                    <input type="text" id="phone" th:field="*{phone}" />
+                </div>
+                
+                <div>
+                    <label for="address">Adresse</label>
+                    <input type="text" id="address" th:field="*{address}" />
+                </div>
+                
+                <div>
+                    <label for="title">Titre professionnel</label>
+                    <input type="text" id="title" th:field="*{title}" />
+                </div>
+                
+                <div>
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" th:field="*{bio}" rows="4"></textarea>
+                </div>
+                
+                <div>
+                    <label for="skills">Compétences (séparées par virgule)</label>
+                    <input type="text" id="skills" name="skills" th:value="${#strings.listJoin(profile.skills, ',')}" />
+                </div>
+                
+                <div>
+                    <label for="languages">Langues (séparées par virgule)</label>
+                    <input type="text" id="languages" name="languages" th:value="${#strings.listJoin(profile.languages, ',')}" />
+                </div>
+                
+                <div class="avatar-section">
+                    <div style="flex: 1;">
+                        <label for="imagefile" style="margin-bottom: 5px;">Photo de profil</label>
+                        <input type="file" accept="image/*" name="imagefile" id="imagefile" />
+                    </div>
+                    <img th:src="${profile.picture != null} ? @{/profile/photo/{id}(id=${profile.identifier})} : '/images/placeholder.png'"
+                         id="photo" alt="avatar" class="avatar" />
+                </div>
+                
+                <div class="save-button-container">
+                    <button type="submit" class="btn">Enregistrer les modifications</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Column: Experiences, Formations, Projects -->
+        <div>
+            <!-- Expériences Section -->
+            <div class="section">
+                <h2>Expériences</h2>
+                <form id="expForm">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 30px;"></th>
+                                <th>Début</th>
+                                <th>Fin</th>
+                                <th>Société</th>
+                                <th>Rôle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="e : ${experiences}">
+                                <td><input type="radio" name="selectedExp" th:value="${e.id}" /></td>
+                                <td th:text="${e.startDate}"></td>
+                                <td th:text="${e.endDate}"></td>
+                                <td th:text="${e.company}"></td>
+                                <td th:text="${e.role}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="actions">
+                        <a th:href="@{/experience/add(profileIdentifier=${profile.identifier})}">
+                            <button type="button">Ajouter</button>
+                        </a>
+                        <button type="button" onclick="expUpdate()">Modifier</button>
+                        <button type="button" onclick="expDelete()">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Formations Section -->
+            <div class="section">
+                <h2>Formations</h2>
+                <form id="formForm">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 30px;"></th>
+                                <th>Début</th>
+                                <th>Fin</th>
+                                <th>Établissement</th>
+                                <th>Diplôme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="f : ${formations}">
+                                <td><input type="radio" name="selectedForm" th:value="${f.id}" /></td>
+                                <td th:text="${f.startDate}"></td>
+                                <td th:text="${f.endDate}"></td>
+                                <td th:text="${f.degree}"></td>
+                                <td th:text="${f.institution}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="actions">
+                        <a th:href="@{/formation/add(profileIdentifier=${profile.identifier})}">
+                            <button type="button">Ajouter</button>
+                        </a>
+                        <button type="button" onclick="formUpdate()">Modifier</button>
+                        <button type="button" onclick="formDelete()">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Projets Section -->
+            <div class="section">
+                <h2>Projets</h2>
+                <form id="projForm">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 30px;"></th>
+                                <th>Nom</th>
+                                <th>Technologies</th>
+                                <th>Lien</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${projects}">
+                                <td><input type="radio" name="selectedProj" th:value="${p.id}" /></td>
+                                <td th:text="${p.name}"></td>
+                                <td th:text="${p.tech}"></td>
+                                <td>
+                                    <a th:href="'https://' + ${p.link}" th:text="${p.link}" style="color: #667eea; text-decoration: none;"></a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="actions">
+                        <a th:href="@{/project/add(profileIdentifier=${profile.identifier})}">
+                            <button type="button">Ajouter</button>
+                        </a>
+                        <button type="button" onclick="projUpdate()">Modifier</button>
+                        <button type="button" onclick="projDelete()">Supprimer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        function getSelected(formName) {
+            const radios = document.getElementsByName(formName);
+            for (let r of radios) if (r.checked) return r.value;
+            return null;
+        }
+        function expUpdate() { const id = getSelected('selectedExp'); if (!id) { alert('Sélectionnez une expérience'); return; } const pid = document.querySelector('input[name="identifier"]').value; location.href = '/experience/edit?id=' + id + '&profileIdentifier=' + encodeURIComponent(pid); }
+        function expDelete() { const id = getSelected('selectedExp'); if (!id) { alert('Sélectionnez une expérience'); return; } if (confirm('Supprimer ?')) { const pid = document.querySelector('input[name="identifier"]').value; postDelete('/experience/delete', id, pid); } }
+        function formUpdate() { const id = getSelected('selectedForm'); if (!id) { alert('Sélectionnez une formation'); return; } const pid = document.querySelector('input[name="identifier"]').value; location.href = '/formation/edit?id=' + id + '&profileIdentifier=' + encodeURIComponent(pid); }
+        function formDelete() { const id = getSelected('selectedForm'); if (!id) { alert('Sélectionnez une formation'); return; } if (confirm('Supprimer ?')) { const pid = document.querySelector('input[name="identifier"]').value; postDelete('/formation/delete', id, pid); } }
+        function projUpdate() { const id = getSelected('selectedProj'); if (!id) { alert('Sélectionnez un projet'); return; } const pid = document.querySelector('input[name="identifier"]').value; location.href = '/project/edit?id=' + id + '&profileIdentifier=' + encodeURIComponent(pid); }
+        function projDelete() { const id = getSelected('selectedProj'); if (!id) { alert('Sélectionnez un projet'); return; } if (confirm('Supprimer ?')) { const pid = document.querySelector('input[name="identifier"]').value; postDelete('/project/delete', id, pid); } }
+
+        function postDelete(path, id, pid) { const form = document.createElement('form'); form.method = 'post'; form.action = path; const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = 'id'; inp.value = id; form.appendChild(inp); const pidh = document.createElement('input'); pidh.type = 'hidden'; pidh.name = 'profileIdentifier'; pidh.value = pid; form.appendChild(pidh); document.body.appendChild(form); form.submit(); }
+
+        // Image preview
+        document.addEventListener('DOMContentLoaded', function () {
+            var fileInput = document.getElementById('imagefile');
+            var img = document.getElementById('photo');
+            if (!fileInput || !img) return;
+            fileInput.addEventListener('change', function () {
+                var f = this.files && this.files[0];
+                if (!f) return;
+                if (window.URL && URL.createObjectURL) {
+                    var u = URL.createObjectURL(f);
+                    img.src = u;
+                    img.onload = function () { URL.revokeObjectURL(u); };
+                } else if (window.FileReader) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) { img.src = e.target.result; };
+                    reader.readAsDataURL(f);
+                }
+            });
+        });
+        /*]]>*/
+    </script>
+</body>
+</html>

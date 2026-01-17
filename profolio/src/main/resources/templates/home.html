@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${profile != null} ? ${profile.firstName} + ' ' + ${profile.secondName} : 'Profil'">Profil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            padding: 40px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .avatar-container {
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 12px;
+            border: 4px solid white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            object-fit: cover;
+        }
+
+        .header-info {
+            flex: 1;
+        }
+
+        .header-info h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-info .title {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            margin-bottom: 15px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .contact-info > div {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .profile-content {
+            padding: 40px;
+        }
+
+        .bio-section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .bio-section p {
+            line-height: 1.7;
+            color: #555;
+            font-size: 1.05rem;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: inline-block;
+        }
+
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        table thead {
+            background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            color: white;
+        }
+
+        table th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        table a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        table a:hover {
+            text-decoration: underline;
+        }
+
+        .skills-grid, .languages-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .skill-tag, .language-tag {
+            background: linear-gradient(135deg, #80202d 0%, #b93d52 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .unavailable {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .unavailable p {
+            font-size: 1.3rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px 20px;
+            }
+
+            .header-info h1 {
+                font-size: 2rem;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .profile-content {
+                padding: 25px 20px;
+            }
+
+            .section h2 {
+                font-size: 1.5rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            table th, table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:if="${profile == null}" class="unavailable">
+        <p>Profil indisponible.</p>
+    </div>
+
+    <div th:if="${profile != null}" class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="avatar-container">
+                <img th:if="${profile.picture != null}"
+                     th:src="@{/profile/photo/{id}(id=${profile.identifier})}" 
+                     alt="avatar" 
+                     class="avatar" />
+                <img th:if="${profile.picture == null}"
+                     src="/images/default-avatar.png" 
+                     alt="avatar" 
+                     class="avatar" />
+            </div>
+            
+            <div class="header-info">
+                <h1 th:text="${profile.firstName} + ' ' + ${profile.secondName}">Nom Prénom</h1>
+                <div th:if="${profile.title}" class="title" th:text="${profile.title}">Titre</div>
+                
+                <div class="contact-info">
+                    <div th:if="${profile.email}">
+                        
+                        <span th:text="${profile.email}"></span>
+                    </div>
+                    <div th:if="${profile.phone}">
+                        
+                        <span th:text="${profile.phone}"></span>
+                    </div>
+                    <div th:if="${profile.address}">
+                        
+                        <span th:text="${profile.address}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="profile-content">
+            <!-- Bio Section -->
+            <div th:if="${profile.bio}" class="bio-section">
+                <p th:text="${profile.bio}"></p>
+            </div>
+
+            <!-- Expériences Section -->
+            <div class="section">
+                <h2>Expériences</h2>
+                <div th:if="${#lists.isEmpty(experiences)}" class="empty-message">
+                    <p>Aucune expérience publiée.</p>
+                </div>
+                <div th:if="${!#lists.isEmpty(experiences)}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Société</th>
+                                <th>Rôle</th>
+                                <th>Période</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="e : ${experiences}">
+                                <td th:text="${e.company}">Société</td>
+                                <td th:text="${e.role}">Rôle</td>
+                                <td><span th:text="${e.startDate}"></span> — <span th:text="${e.endDate}"></span></td>
+                                <td th:text="${e.description}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Formations Section -->
+            <div class="section">
+                <h2>Formations</h2>
+                <div th:if="${#lists.isEmpty(formations)}" class="empty-message">
+                    <p>Aucune formation renseignée.</p>
+                </div>
+                <div th:if="${!#lists.isEmpty(formations)}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Établissement</th>
+                                <th>Diplôme</th>
+                                <th>Période</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="f : ${formations}">
+                                <td th:text="${f.institution}">Établissement</td>
+                                <td th:text="${f.degree}">Diplôme</td>
+                                <td><span th:text="${f.startDate}"></span> — <span th:text="${f.endDate}"></span></td>
+                                <td th:text="${f.description}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Projets Section -->
+            <div class="section">
+                <h2>Projets</h2>
+                <div th:if="${#lists.isEmpty(projects)}" class="empty-message">
+                    <p>Aucun projet publié.</p>
+                </div>
+                <div th:if="${!#lists.isEmpty(projects)}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Technologies</th>
+                                <th>Lien</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${projects}">
+                                <td th:text="${p.name}"></td>
+                                <td th:text="${p.tech} != null ? ${p.tech} : ''"></td>
+                                <td th:if="${p.link}">
+                                    <a th:href="${p.link}" th:text="${p.link}"></a>
+                                </td>
+                                <td th:text="${p.description}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Compétences Section -->
+            <div class="section">
+                <h2>Compétences</h2>
+                <div th:if="${#lists.isEmpty(profile.skills)}" class="empty-message">
+                    <p>Aucune compétence renseignée.</p>
+                </div>
+                <div th:if="${!#lists.isEmpty(profile.skills)}" class="skills-grid">
+                    <span th:each="skill : ${profile.skills}" class="skill-tag" th:text="${skill}"></span>
+                </div>
+            </div>
+
+            <!-- Langues Section -->
+            <div class="section">
+                <h2>Langues</h2>
+                <div th:if="${#lists.isEmpty(profile.languages)}" class="empty-message">
+                    <p>Aucune langue renseignée.</p>
+                </div>
+                <div th:if="${!#lists.isEmpty(profile.languages)}" class="languages-grid">
+                    <span th:each="language : ${profile.languages}" class="language-tag" th:text="${language}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
